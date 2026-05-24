@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSR Communication Analyser</title>
+  <meta name="description" content="Analyse corporate CSR communication using the Three-Layer Stakeholder Communication Framework — Credibility, Relatability, and Distinctiveness." />
+
+  <!--
+    PDF.js is loaded from the exact CDN URL requested in the project brief.
+    The workerSrc is configured in JavaScript below using the exact worker URL requested.
+  -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --navy: #1a2744;
+      --charcoal: #243042;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --shadow-soft: 0 10px 25px rgba(15, 23, 42, 0.06);
+      --green-bg: #f0fdf4;
+      --green-text: #14532d;
+      --green-border: #bbf7d0;
+      --amber-bg: #fffbeb;
+      --amber-text: #78350f;
+      --amber-border: #fde68a;
+      --blue-bg: #eff6ff;
+      --blue-text: #1e3a8a;
+      --blue-border: #bfdbfe;
+      --profile-bg: #1a2744;
+      --profile-soft: #26385e;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --danger-border: #fecaca;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --button-hover: #111c33;
+      --focus: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 32rem),
+        radial-gradient(circle at top right, rgba(20, 83, 45, 0.07), transparent 28rem),
+        var(--bg);
+      color: var(--charcoal);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0 60px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      color: var(--navy);
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.05;
+      margin: 0;
+      font-weight: 850;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin: 14px auto 18px;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 19px);
+    }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--navy);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-header {
+      padding: 26px 28px 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      color: var(--navy);
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 850;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-description {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 26px 28px 30px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: -2px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #ffffff;
+      color: var(--charcoal);
+      font: inherit;
+      padding: 14px 15px;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      min-height: 300px;
+      resize: vertical;
+    }
+
+    .upload-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+      background: #f8fafc;
+    }
+
+    .file-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 11px;
+      color: var(--muted);
+    }
+
+    .status-message {
+      display: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .status-message.show {
+      display: block;
+    }
+
+    .status-message.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-message.error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+      border-radius: 14px;
+      padding: 12px 18px;
+      transition: transform 140ms ease, background 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 12px 24px rgba(26, 39, 68, 0.16);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--button-hover);
+      box-shadow: 0 16px 28px rgba(26, 39, 68, 0.2);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--navy);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .word-count {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .loading {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .loading.show {
+      display: flex;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid #cbd5e1;
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--focus);
+      border-radius: 999px;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.9);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+    }
+
+    .results {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .results.show {
+      display: block;
+    }
+
+    .results-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .profile-card {
+      background:
+        linear-gradient(135deg, var(--profile-bg), var(--profile-soft));
+      color: #f8fafc;
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-card::after {
+      content: "";
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .profile-card h2 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .profile-card p {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .layer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .layer-header {
+      margin-bottom: 18px;
+    }
+
+    .layer-header h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .layer-header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .marker-section {
+      border-radius: 18px;
+      padding: 17px 18px;
+      margin-top: 14px;
+      border: 1px solid transparent;
+    }
+
+    .marker-section h4 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .marker-section ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .marker-section li {
+      margin: 7px 0;
+    }
+
+    .present {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .absent {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .recommendation {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border-color: var(--blue-border);
+    }
+
+    .recommendation p {
+      margin: 0;
+    }
+
+    .bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      justify-content: flex-end;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 18px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .error-box.show {
+      display: block;
+    }
+
+    .error-box h3 {
+      margin: 0 0 8px;
+      color: var(--danger-text);
+      font-size: 20px;
+    }
+
+    .error-box p {
+      margin: 0 0 12px;
+    }
+
+    details {
+      margin-top: 12px;
+      border: 1px solid var(--danger-border);
+      border-radius: 14px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 12px 14px;
+      font-weight: 800;
+      color: var(--danger-text);
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      padding: 14px;
+      max-height: 280px;
+      overflow: auto;
+      background: #fff7f7;
+      color: #7f1d1d;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100% - 20px, 1120px);
+        padding: 24px 0 40px;
+      }
+
+      .panel-header,
+      .input-grid {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .panel-header {
+        padding-top: 20px;
+      }
+
+      .layer-card,
+      .profile-card {
+        padding: 20px;
+      }
+
+      textarea {
+        min-height: 260px;
+      }
+
+      .bottom-actions {
+        justify-content: stretch;
+      }
+
+      .bottom-actions button,
+      .actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="eyebrow">Academic Marketing Research Tool</div>
+      <h1>CSR Communication Analyser</h1>
+      <p class="subtitle">Three-Layer Stakeholder Framework — Academic Research Tool</p>
+
+      <div class="badges" aria-label="Tool tags">
+        <span class="badge">Three-Layer Framework</span>
+        <span class="badge">Investor · Community · Brand Lenses</span>
+        <span class="badge">Indian Heavy Industry Research</span>
+      </div>
+    </header>
+
+    <section id="inputPanel" class="panel" aria-labelledby="inputTitle">
+      <div class="panel-header">
+        <h2 id="inputTitle" class="panel-title">Analyse CSR communication quality</h2>
+        <p class="panel-description">
+          Paste CSR text or upload a PDF. The analyser evaluates credibility, relatability, and distinctiveness using a stakeholder communication framework.
+        </p>
+      </div>
+
+      <div class="input-grid">
+        <div class="field">
+          <label for="companyName">Company name <span class="hint">(optional)</span></label>
+          <input id="companyName" type="text" placeholder="Example: Hindalco, Tata Steel, JSW Steel, UltraTech Cement" autocomplete="organization" />
+        </div>
+
+        <div class="field">
+          <label for="pdfUpload">Input Method 2 — PDF upload</label>
+          <div class="upload-row">
+            <input id="pdfUpload" class="file-input" type="file" accept="application/pdf,.pdf" />
+            <div id="pdfStatus" class="status-message" role="status"></div>
+          </div>
+          <div class="hint">
+            Upload a PDF to extract its text client-side using PDF.js. If extraction is weak, paste the text manually below.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="csrText">Input Method 1 — Text paste</label>
+          <textarea id="csrText" placeholder="Paste CSR communication text here..."></textarea>
+          <div class="hint">For best results, paste at least 50 words of CSR communication text.</div>
+          <div id="wordCount" class="word-count">0 words</div>
+        </div>
+
+        <div class="actions">
+          <button id="analyseBtn" class="btn-primary" type="button">Analyse</button>
+          <button id="clearBtn" class="btn-secondary" type="button">Clear Input</button>
+        </div>
+
+        <div id="loading" class="loading" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Analysing CSR communication across three layers...</span>
+          <span class="pulse-dot" aria-hidden="true"></span>
+        </div>
+
+        <div id="errorBox" class="error-box" role="alert"></div>
+      </div>
+    </section>
+
+    <section id="results" class="results" aria-live="polite">
+      <div id="resultsGrid" class="results-grid"></div>
+
+      <div class="bottom-actions">
+        <button id="copyReportBtn" class="btn-primary" type="button">Copy Full Report</button>
+        <button id="newTextBtn" class="btn-secondary" type="button">Analyse New Text</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /*
+      CSR COMMUNICATION ANALYSER — FRONTEND
+
+      This single-page application evaluates corporate CSR communication using a
+      Three-Layer Stakeholder Communication Framework.
+
+      The frontend sends CSR text to a secure backend API route at /api/analyse.
+      All prompt construction and Gemini API calls happen server-side.
+      The Gemini API key is NEVER exposed in this file.
+    */
+
+    const API_ENDPOINT = "/api/analyse";
+
+    const elements = {
+      companyName: document.getElementById("companyName"),
+      pdfUpload: document.getElementById("pdfUpload"),
+      pdfStatus: document.getElementById("pdfStatus"),
+      csrText: document.getElementById("csrText"),
+      wordCount: document.getElementById("wordCount"),
+      analyseBtn: document.getElementById("analyseBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      loading: document.getElementById("loading"),
+      errorBox: document.getElementById("errorBox"),
+      inputPanel: document.getElementById("inputPanel"),
+      results: document.getElementById("results"),
+      resultsGrid: document.getElementById("resultsGrid"),
+      copyReportBtn: document.getElementById("copyReportBtn"),
+      newTextBtn: document.getElementById("newTextBtn")
+    };
+
+    let lastParsedReport = null;
+
+    /*
+      PDF.js worker configuration.
+
+      The workerSrc is set to the exact CDN URL specified in the project brief.
+      PDF text extraction is performed entirely client-side:
+      1. Read the uploaded PDF into an ArrayBuffer.
+      2. Load it with pdfjsLib.getDocument().
+      3. Iterate through every page.
+      4. Extract textContent from each page.
+      5. Join all text items into a single text string.
+      6. Populate the textarea with the extracted content.
+
+      If the extraction fails or produces fewer than 30 words, the app asks the user
+      to paste text manually, because PDF scans or image-only PDFs may not contain
+      extractable text.
+    */
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    function countWords(text) {
+      const trimmed = String(text || "").trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).filter(Boolean).length;
+    }
+
+    function updateWordCount() {
+      const words = countWords(elements.csrText.value);
+      elements.wordCount.textContent = `${words.toLocaleString("en-IN")} ${words === 1 ? "word" : "words"}`;
+    }
+
+    function setPdfStatus(type, message) {
+      elements.pdfStatus.className = `status-message show ${type}`;
+      elements.pdfStatus.textContent = message;
+    }
+
+    function clearPdfStatus() {
+      elements.pdfStatus.className = "status-message";
+      elements.pdfStatus.textContent = "";
+    }
+
+    function setLoading(isLoading) {
+      elements.analyseBtn.disabled = isLoading;
+      elements.loading.classList.toggle("show", isLoading);
+    }
+
+    function clearError() {
+      elements.errorBox.classList.remove("show");
+      elements.errorBox.innerHTML = "";
+    }
+
+    /*
+      Error rendering logic.
+
+      API errors, network errors, and JSON parsing errors are shown in a diagnostic
+      card. When JSON parsing fails, the raw model text is placed inside a collapsed
+      details section so the exact malformed response can be inspected without
+      overwhelming the main interface.
+    */
+    function showError(title, message, rawText = "") {
+      elements.errorBox.classList.add("show");
+      elements.errorBox.innerHTML = "";
+
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+
+      const paragraph = document.createElement("p");
+      paragraph.textContent = message;
+
+      const retryButton = document.createElement("button");
+      retryButton.type = "button";
+      retryButton.className = "btn-danger";
+      retryButton.textContent = "Retry";
+      retryButton.addEventListener("click", analyseCSRText);
+
+      elements.errorBox.appendChild(heading);
+      elements.errorBox.appendChild(paragraph);
+
+      if (rawText) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Show raw text that failed to parse";
+        const pre = document.createElement("pre");
+        pre.textContent = rawText;
+        details.appendChild(summary);
+        details.appendChild(pre);
+        elements.errorBox.appendChild(details);
+      }
+
+      elements.errorBox.appendChild(retryButton);
+    }
+
+    /*
+      Response validation.
+
+      The UI expects four top-level sections:
+      - profile
+      - layer1
+      - layer2
+      - layer3
+
+      Each layer should contain present, absent, and recommendation fields.
+      This function does light validation so a malformed model response can be
+      caught before rendering.
+    */
+    function validateReportShape(report) {
+      if (!report || typeof report !== "object") {
+        throw new Error("Parsed response is not an object.");
+      }
+
+      const requiredTopLevel = ["profile", "layer1", "layer2", "layer3"];
+      for (const key of requiredTopLevel) {
+        if (!report[key] || typeof report[key] !== "object") {
+          throw new Error(`Parsed JSON is missing required section: ${key}`);
+        }
+      }
+
+      for (const key of ["layer1", "layer2", "layer3"]) {
+        if (!Array.isArray(report[key].present)) {
+          throw new Error(`${key}.present must be an array.`);
+        }
+        if (!Array.isArray(report[key].absent)) {
+          throw new Error(`${key}.absent must be an array.`);
+        }
+        if (typeof report[key].recommendation !== "string") {
+          throw new Error(`${key}.recommendation must be a string.`);
+        }
+      }
+
+      if (typeof report.profile.summary !== "string") {
+        throw new Error("profile.summary must be a string.");
+      }
+    }
+
+    /*
+      Markdown fence stripping before JSON parsing.
+
+      Even though the backend asks Gemini for JSON-only output, this function
+      is kept as a safety fallback in case the backend ever returns the response
+      as a raw string rather than parsed JSON.
+    */
+    function stripMarkdownFences(rawText) {
+      let cleaned = String(rawText || "").trim();
+
+      cleaned = cleaned.replace(/^```(?:json|JSON)?\s*/u, "");
+      cleaned = cleaned.replace(/\s*```$/u, "");
+      cleaned = cleaned.trim();
+
+      if (/^json\s*\{/iu.test(cleaned)) {
+        cleaned = cleaned.replace(/^json\s*/iu, "").trim();
+      }
+
+      return cleaned;
+    }
+
+    function createList(items) {
+      const ul = document.createElement("ul");
+      const safeItems = Array.isArray(items) && items.length ? items : ["None identified."];
+
+      safeItems.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = String(item);
+        ul.appendChild(li);
+      });
+
+      return ul;
+    }
+
+    function createMarkerSection(className, title, content) {
+      const section = document.createElement("div");
+      section.className = `marker-section ${className}`;
+
+      const heading = document.createElement("h4");
+      heading.textContent = title;
+
+      section.appendChild(heading);
+
+      if (Array.isArray(content)) {
+        section.appendChild(createList(content));
+      } else {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = String(content || "No recommendation provided.");
+        section.appendChild(paragraph);
+      }
+
+      return section;
+    }
+
+    /*
+      Rendering logic.
+
+      The parsed JSON is converted into accessible DOM cards:
+      1. Stakeholder Differentiation Profile card appears first and is visually prominent.
+      2. Layer 1, Layer 2, and Layer 3 cards follow in order.
+      3. Each layer card contains:
+         - Present markers with green styling
+         - Absent markers with amber styling
+         - Recommendation with blue styling
+
+      Dynamic text is inserted via textContent rather than raw HTML, which avoids
+      accidentally rendering unsafe markup returned by the model.
+    */
+    function renderReport(report) {
+      elements.resultsGrid.innerHTML = "";
+
+      const profileCard = document.createElement("article");
+      profileCard.className = "profile-card";
+
+      const profileTitle = document.createElement("h2");
+      profileTitle.textContent = report.profile.title || "Stakeholder Differentiation Profile";
+
+      const profileSummary = document.createElement("p");
+      profileSummary.textContent = report.profile.summary || "No profile summary provided.";
+
+      profileCard.appendChild(profileTitle);
+      profileCard.appendChild(profileSummary);
+      elements.resultsGrid.appendChild(profileCard);
+
+      ["layer1", "layer2", "layer3"].forEach((layerKey) => {
+        const layer = report[layerKey];
+
+        const card = document.createElement("article");
+        card.className = "layer-card";
+
+        const header = document.createElement("div");
+        header.className = "layer-header";
+
+        const title = document.createElement("h3");
+        title.textContent = layer.title || layerKey;
+
+        const stakeholder = document.createElement("p");
+        stakeholder.textContent = layer.stakeholder || "";
+
+        header.appendChild(title);
+        header.appendChild(stakeholder);
+
+        card.appendChild(header);
+        card.appendChild(createMarkerSection("present", "What's Present", layer.present));
+        card.appendChild(createMarkerSection("absent", "What's Absent", layer.absent));
+        card.appendChild(createMarkerSection("recommendation", "Recommendation", layer.recommendation));
+
+        elements.resultsGrid.appendChild(card);
+      });
+
+      elements.inputPanel.classList.add("hidden");
+      elements.results.classList.add("show");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function formatReportAsPlainText(report) {
+      const lines = [];
+
+      lines.push(report.profile.title || "Stakeholder Differentiation Profile");
+      lines.push("");
+      lines.push(report.profile.summary || "");
+      lines.push("");
+
+      ["layer1", "layer2", "layer3"].forEach((key) => {
+        const layer = report[key];
+
+        lines.push(layer.title || key);
+        lines.push(layer.stakeholder || "");
+        lines.push("");
+
+        lines.push("What's Present:");
+        (Array.isArray(layer.present) && layer.present.length ? layer.present : ["None identified."]).forEach((item) => {
+          lines.push(`- ${item}`);
+        });
+        lines.push("");
+
+        lines.push("What's Absent:");
+        (Array.isArray(layer.absent) && layer.absent.length ? layer.absent : ["None identified."]).forEach((item) => {
+          lines.push(`- ${item}`);
+        });
+        lines.push("");
+
+        lines.push("Recommendation:");
+        lines.push(layer.recommendation || "No recommendation provided.");
+        lines.push("");
+        lines.push("------------------------------------------------------------");
+        lines.push("");
+      });
+
+      return lines.join("\n").trim();
+    }
+
+    async function copyFullReport() {
+      if (!lastParsedReport) return;
+
+      const text = formatReportAsPlainText(lastParsedReport);
+
+      try {
+        await navigator.clipboard.writeText(text);
+        const originalText = elements.copyReportBtn.textContent;
+        elements.copyReportBtn.textContent = "Copied!";
+        setTimeout(() => {
+          elements.copyReportBtn.textContent = originalText;
+        }, 1400);
+      } catch (error) {
+        showError("Clipboard Error", `Could not copy report: ${error.message}`);
+      }
+    }
+
+    function resetForNewText() {
+      lastParsedReport = null;
+      elements.results.classList.remove("show");
+      elements.resultsGrid.innerHTML = "";
+      elements.inputPanel.classList.remove("hidden");
+      clearError();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearInput() {
+      elements.companyName.value = "";
+      elements.csrText.value = "";
+      elements.pdfUpload.value = "";
+      clearPdfStatus();
+      updateWordCount();
+      clearError();
+    }
+
+    async function extractPdfText(file) {
+      if (!window.pdfjsLib) {
+        throw new Error("PDF.js did not load. Please check your internet connection and try again.");
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdfDocument = await loadingTask.promise;
+
+      const pages = [];
+
+      for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber += 1) {
+        const page = await pdfDocument.getPage(pageNumber);
+        const textContent = await page.getTextContent();
+
+        const pageText = textContent.items
+          .map((item) => item.str || "")
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (pageText) {
+          pages.push(pageText);
+        }
+      }
+
+      return pages.join("\n\n").trim();
+    }
+
+    async function handlePdfUpload(event) {
+      clearError();
+
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        setPdfStatus("error", "Please upload a PDF file only.");
+        elements.pdfUpload.value = "";
+        return;
+      }
+
+      setPdfStatus("success", "Extracting text from PDF. Please wait...");
+
+      try {
+        const extractedText = await extractPdfText(file);
+        const words = countWords(extractedText);
+
+        if (words < 30) {
+          setPdfStatus("error", `PDF extraction returned only ${words} words. Please paste the text manually.`);
+          return;
+        }
+
+        elements.csrText.value = extractedText;
+        updateWordCount();
+        setPdfStatus("success", `PDF text extracted successfully: ${words.toLocaleString("en-IN")} words extracted.`);
+      } catch (error) {
+        setPdfStatus("error", `PDF extraction failed: ${error.message}. Please paste the text manually.`);
+      }
+    }
+
+    /*
+      Main API execution flow.
+
+      On Analyse:
+      1. Validate that enough text has been provided (at least 30 words).
+      2. Send a POST request to /api/analyse with { companyName, csrText }.
+      3. The backend constructs the prompt, calls Gemini, and returns parsed JSON.
+      4. The response is already the analysis JSON — no need to extract from
+         Anthropic's content[0].text structure.
+      5. Validate the expected JSON shape.
+      6. Render the four result sections.
+    */
+    async function analyseCSRText() {
+      clearError();
+
+      const csrText = elements.csrText.value.trim();
+      const companyName = elements.companyName.value.trim();
+      const words = countWords(csrText);
+
+      if (words < 30) {
+        showError(
+          "Not Enough Text",
+          `Please provide more CSR communication text before analysing. Current word count: ${words}. For best results, paste at least 50 words.`
+        );
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            companyName: companyName || "",
+            csrText: csrText
+          })
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          /* Handle backend error responses */
+          const errorMessage =
+            data && data.error
+              ? data.details
+                ? `${data.error}: ${data.details}`
+                : data.error
+              : `Server responded with status ${response.status} ${response.statusText}`;
+
+          const rawText = data && data.raw ? data.raw : "";
+          showError("Analysis Failed", errorMessage, rawText);
+          return;
+        }
+
+        /*
+          The backend returns the parsed JSON directly.
+          However, as a safety fallback, handle the unlikely case
+          where the response is a string that needs parsing.
+        */
+        let report = data;
+
+        if (typeof data === "string") {
+          const cleaned = stripMarkdownFences(data);
+          try {
+            report = JSON.parse(cleaned);
+          } catch (parseError) {
+            showError("JSON Parse Error", parseError.message, cleaned);
+            return;
+          }
+        }
+
+        if (!report || typeof report !== "object") {
+          showError("Invalid Response", "The server returned an unexpected response format.");
+          return;
+        }
+
+        try {
+          validateReportShape(report);
+        } catch (shapeError) {
+          showError("Invalid JSON Structure", shapeError.message, JSON.stringify(report, null, 2));
+          return;
+        }
+
+        lastParsedReport = report;
+        renderReport(report);
+      } catch (error) {
+        showError("Analysis Failed", error.message || "An unknown error occurred during analysis.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    elements.csrText.addEventListener("input", updateWordCount);
+    elements.pdfUpload.addEventListener("change", handlePdfUpload);
+    elements.analyseBtn.addEventListener("click", analyseCSRText);
+    elements.clearBtn.addEventListener("click", clearInput);
+    elements.copyReportBtn.addEventListener("click", copyFullReport);
+    elements.newTextBtn.addEventListener("click", resetForNewText);
+
+    updateWordCount();
+  </script>
+</body>
+</html>

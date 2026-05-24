@@ -1,0 +1,11 @@
+{
+  "name": "csr-communication-analyser",
+  "version": "1.0.0",
+  "description": "CSR Communication Analyser — Three-Layer Stakeholder Framework. Academic research tool powered by Google Gemini.",
+  "type": "module",
+  "private": true,
+  "scripts": {},
+  "dependencies": {
+    "@google/genai": "^1.0.0"
+  }
+}
